@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalkulator Persen Anti-Error</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      --bg: #f0f0f0;
+      --text: #222;
+      --btn: #e0e0e0;
+      --btn-hover: #d0d0d0;
+      --display: #ffffff;
+      background-color: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    body.dark {
+      --bg: #1e1e1e;
+      --text: #ffffff;
+      --btn: #333;
+      --btn-hover: #444;
+      --display: #2a2a2a;
+    }
+
+    .calculator {
+      width: 340px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      background-color: var(--display);
+    }
+
+    .top-bar {
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      background-color: var(--btn);
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .display {
+      font-size: 2rem;
+      text-align: right;
+      padding: 20px;
+      min-height: 60px;
+      background-color: var(--display);
+      border-bottom: 1px solid #ccc;
+      word-wrap: break-word;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    button {
+      padding: 20px;
+      font-size: 1.2rem;
+      border: 1px solid #ccc;
+      background-color: var(--btn);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <!-- Bagian atas -->
+    <div class="top-bar">
+      <span>🧮 Kalkulator Fanesa </span>
+      <button class="toggle-btn" onclick="toggleTheme()">🌗 Mode</button>
+    </div>
+
+    <!-- Tampilan hasil -->
+    <div class="display" id="display">0</div>
+
+    <!-- Tombol-tombol -->
+    <div class="buttons">
+      <button onclick="clearDisplay()">C</button>
+      <button onclick="deleteLast()">⌫</button>
+      <button onclick="append('%')">%</button>
+      <button onclick="append('/')">÷</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button onclick="append('*')">×</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button onclick="append('-')">−</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button onclick="append('+')">+</button>
+
+      <button onclick="append('0')" class="span-2">0</button>
+      <button onclick="append('.')">.</button>
+      <button onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+
+    function append(char) {
+      if (display.innerText === '0' && char !== '.' && char !== '%') {
+        display.innerText = char;
+      } else {
+        display.innerText += char;
+      }
+    }
+
+    function clearDisplay() {
+      display.innerText = '0';
+    }
+
+    function deleteLast() {
+      let current = display.innerText;
+      if (current.length <= 1) {
+        display.innerText = '0';
+      } else {
+        display.innerText = current.slice(0, -1);
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+    }
+
+    function calculate() {
+      let expr = display.innerText;
+
+      // Ubah tanda persen agar mengikuti logika kalkulator sungguhan
+      // Misal: "50+10%" → "50+(50*10/100)" → 55
+      expr = convertPercent(expr);
+
+      try {
+        const result = eval(expr);
+        display.innerText = result;
+      } catch {
+        display.innerText = "Error";
+      }
+    }
+
+    // Fungsi ini mengubah 50+10% → 50+(50*10/100)
+    function convertPercent(expression) {
+      return expression.replace(/(\d+(?:\.\d+)?)([%])/g, (match, number, symbol, offset, string) => {
+        // Cek operator sebelumnya
+        const before = string.slice(0, offset);
+        const operatorMatch = before.match(/(\d+(?:\.\d+)?)([\+\-\*\/])$/);
+        if (operatorMatch) {
+          const base = operatorMatch[1];
+          const op = operatorMatch[2];
+          return `(${base}*${number}/100)`;
+        } else {
+          return `(${number}/100)`;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
